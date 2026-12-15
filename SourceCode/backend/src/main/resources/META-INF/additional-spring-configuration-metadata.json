@@ -1,0 +1,19 @@
+{
+  "properties": [
+    {
+      "name": "firebase.service-account-file",
+      "type": "java.lang.String",
+      "description": "Firebase service account JSON dosyasının yolu (proje klasörünün dışında tutulmalı)."
+    },
+    {
+      "name": "app.cors.allowed-origins",
+      "type": "java.lang.String",
+      "description": "API'ye istek atmasına izin verilen frontend adresleri (virgülle ayrılmış)."
+    },
+    {
+      "name": "app.admin.emails",
+      "type": "java.lang.String",
+      "description": "Açılışta Firebase'de admin custom claim'i atanacak e-postalar (virgülle ayrılmış)."
+    }
+  ]
+}
