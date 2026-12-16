@@ -1,19 +1,23 @@
 // Ürün listesindeki tek kart: görsel, ad, marka, fiyat, stok rozeti, "Add to cart" butonu.
+// Renkli ürünlerde sepete kartan eklenmez (renk seçilmeli): buton detay sayfasına götürür.
 import { Box, Button, Card, CardActionArea, CardContent, Typography } from "@mui/material";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import { Link as RouterLink } from "react-router-dom";
 import ProductImage from "./ProductImage";
 import StockBadge from "./StockBadge";
+import { ColorDots } from "./ColorPicker";
 import { useCart } from "../context/CartContext";
 import { useNotify } from "../context/NotificationContext";
 import { formatPrice } from "../utils/format";
 import { categoryInfo } from "../utils/categories";
 
 export default function ProductCard({ product }) {
-  const { items, addItem } = useCart();
+  const { quantityOf, addItem } = useCart();
   const notify = useNotify();
   const outOfStock = product.stock === 0;
-  const inCart = items.find((i) => i.productId === product.id)?.quantity ?? 0;
+  const hasColors = product.colors?.length > 0;
+  const inCart = quantityOf(product.id);
 
   function handleAdd() {
     if (inCart >= product.stock) {
@@ -53,17 +57,26 @@ export default function ProductCard({ product }) {
           <Typography variant="h6" fontWeight={700} color="primary" sx={{ mt: 1 }}>
             {formatPrice(product.price)}
           </Typography>
+          <ColorDots colors={product.colors} />
         </CardContent>
       </CardActionArea>
 
       <Box sx={{ px: 2, pb: 2 }}>
-        <Button
-          fullWidth variant={outOfStock ? "outlined" : "contained"}
-          startIcon={!outOfStock && <AddShoppingCartIcon />}
-          disabled={outOfStock} onClick={handleAdd}
-        >
-          {outOfStock ? "Out of stock" : "Add to cart"}
-        </Button>
+        {hasColors && !outOfStock ? (
+          // Renk seçmeden sepete eklenemez → detay sayfasına git
+          <Button fullWidth variant="outlined" startIcon={<PaletteOutlinedIcon />}
+                  component={RouterLink} to={`/products/${product.id}`}>
+            Choose color
+          </Button>
+        ) : (
+          <Button
+            fullWidth variant={outOfStock ? "outlined" : "contained"}
+            startIcon={!outOfStock && <AddShoppingCartIcon />}
+            disabled={outOfStock} onClick={handleAdd}
+          >
+            {outOfStock ? "Out of stock" : "Add to cart"}
+          </Button>
+        )}
       </Box>
     </Card>
   );

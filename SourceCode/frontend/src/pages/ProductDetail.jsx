@@ -10,6 +10,7 @@ import ProductImage from "../components/ProductImage";
 import StockBadge from "../components/StockBadge";
 import QuantityPicker from "../components/QuantityPicker";
 import ProductQuestions from "../components/ProductQuestions";
+import ColorPicker from "../components/ColorPicker";
 import { getProduct } from "../services/productService";
 import { useCart } from "../context/CartContext";
 import { useNotify } from "../context/NotificationContext";
@@ -19,12 +20,15 @@ import { apiErrorMessage } from "../utils/apiError";
 
 export default function ProductDetail() {
   const { id } = useParams(); // Adresteki :id
-  const { items, addItem } = useCart();
+  const { quantityOf, addItem } = useCart();
   const notify = useNotify();
 
   // Cevap + hangi id için geldiği: başka ürüne geçince eski ürün bir an bile görünmesin
   const [result, setResult] = useState({ id: undefined, product: null, error: "" });
   const [qty, setQty] = useState(1);
+  // Seçilen renk de hangi ürün için seçildiğiyle birlikte tutulur: başka ürüne geçince seçim sıfırlanır
+  const [choice, setChoice] = useState({ id: undefined, color: null });
+  const [colorError, setColorError] = useState("");
   const product = result.id === id ? result.product : null;
   const error = result.id === id ? result.error : "";
 
@@ -57,13 +61,24 @@ export default function ProductDetail() {
   }
 
   const { label, Icon } = categoryInfo(product.category);
-  const inCart = items.find((i) => i.productId === product.id)?.quantity ?? 0;
-  const available = product.stock - inCart; // Sepettekiler hariç daha kaç tane eklenebilir
+  const hasColors = product.colors.length > 0;
+  const color = choice.id === id ? choice.color : null;
+  // Stok renkler arasında ortak: sepetteki TÜM renkler düşülerek daha kaç tane eklenebilir
+  const available = product.stock - quantityOf(product.id);
   const selectedQty = Math.min(qty, available);
 
+  function handleColor(c) {
+    setChoice({ id, color: c });
+    setColorError("");
+  }
+
   function handleAdd() {
-    addItem(product, selectedQty);
-    notify(`${selectedQty} × ${product.name} added to cart`);
+    if (hasColors && !color) {
+      setColorError("Choose a color first");
+      return;
+    }
+    addItem(product, selectedQty, color);
+    notify(`${selectedQty} × ${product.name}${color ? ` (${color})` : ""} added to cart`);
     setQty(1);
   }
 
@@ -95,6 +110,12 @@ export default function ProductDetail() {
           <Typography sx={{ lineHeight: 1.8 }}>{product.description}</Typography>
 
           <Divider sx={{ my: 3 }} />
+
+          {hasColors && product.stock > 0 && (
+            <Box sx={{ mb: 3 }}>
+              <ColorPicker colors={product.colors} value={color} onChange={handleColor} error={colorError} />
+            </Box>
+          )}
 
           {product.stock === 0 ? (
             <Alert severity="warning">This item is currently out of stock.</Alert>

@@ -34,7 +34,12 @@ public record OrderRequest(
 
             @NotNull(message = "Quantity is required")
             @Min(value = 1, message = "Quantity must be at least 1")
-            Integer quantity
+            Integer quantity,
+
+            // Renk seçenekli üründe zorunlu, renksiz üründe null olmalı (kontrol OrderService'te,
+            // çünkü kural ürüne bağlı ve DB'ye bakmadan bilinemez)
+            @Size(max = 40)
+            String color
     ) {
     }
 }

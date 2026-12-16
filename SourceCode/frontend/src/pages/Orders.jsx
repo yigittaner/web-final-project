@@ -63,12 +63,13 @@ export default function Orders() {
             <Divider sx={{ my: 1.5 }} />
 
             {order.items.map((item) => (
-              <Stack key={item.productId} direction="row" sx={{ justifyContent: "space-between", py: 0.5 }}>
+              <Stack key={`${item.productId}|${item.color ?? ""}`} direction="row" sx={{ justifyContent: "space-between", py: 0.5 }}>
                 <Typography variant="body2">
                   <Box component={RouterLink} to={`/products/${item.productId}`} sx={{ color: "inherit" }}>
                     {item.productName}
-                  </Box>{" "}
-                  × {item.quantity}
+                  </Box>
+                  {item.color && <Box component="span" sx={{ color: "text.secondary" }}> ({item.color})</Box>}
+                  {" "}× {item.quantity}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {formatPrice(item.unitPrice)} each · {formatPrice(item.lineTotal)}

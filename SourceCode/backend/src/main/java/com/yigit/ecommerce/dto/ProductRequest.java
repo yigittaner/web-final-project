@@ -1,6 +1,7 @@
 package com.yigit.ecommerce.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.yigit.ecommerce.entity.Category;
 
@@ -39,6 +40,11 @@ public record ProductRequest(
         Category category,
 
         @Size(max = 255)
-        String imageUrl
+        String imageUrl,
+
+        // İsteğe bağlı renk seçenekleri; gönderilmezse (null) renksiz ürün
+        @Size(max = 12, message = "A product can have at most 12 colors")
+        List<@NotBlank(message = "Color name cannot be empty")
+             @Size(max = 40, message = "Color name can be at most 40 characters") String> colors
 ) {
 }

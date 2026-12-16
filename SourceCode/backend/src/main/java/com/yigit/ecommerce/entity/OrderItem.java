@@ -27,6 +27,10 @@ public class OrderItem {
     @Column(nullable = false)
     private Integer quantity;
 
+    // Seçilen renk (ürünün renk seçeneği yoksa null)
+    @Column(length = 40)
+    private String color;
+
     // Satın alma anındaki fiyat: ürün fiyatı sonradan değişse de eski sipariş doğru görünür
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;

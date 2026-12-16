@@ -13,10 +13,11 @@ import { useAuth } from "../context/AuthContext";
 import { useNotify } from "../context/NotificationContext";
 import { placeOrder } from "../services/orderService";
 import { formatPrice } from "../utils/format";
+import { swatchColor } from "../utils/colors";
 import { apiErrorMessage } from "../utils/apiError";
 
 export default function Cart() {
-  const { items, total, setQuantity, removeItem, clearCart } = useCart();
+  const { items, total, quantityOf, setQuantity, removeItem, clearCart } = useCart();
   const { user } = useAuth();
   const notify = useNotify();
   const navigate = useNavigate();
@@ -59,7 +60,7 @@ export default function Cart() {
     setSubmitting(true);
     try {
       const order = await placeOrder({
-        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, color: i.color })),
         shippingAddress: address.trim(),
         phone: phone.trim(),
       });
@@ -82,7 +83,7 @@ export default function Cart() {
         {/* Sol: sepet satırları */}
         <Paper variant="outlined">
           {items.map((item, index) => (
-            <Box key={item.productId}>
+            <Box key={item.key}>
               {index > 0 && <Divider />}
               <Stack direction="row" spacing={2} sx={{ p: 2, alignItems: "center" }}>
                 <Box component={RouterLink} to={`/products/${item.productId}`}
@@ -94,15 +95,24 @@ export default function Cart() {
                               sx={{ color: "inherit", textDecoration: "none" }}>
                     {item.name}
                   </Typography>
+                  {item.color && (
+                    <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+                      <Box sx={{ width: 12, height: 12, borderRadius: "50%", bgcolor: swatchColor(item.color),
+                                 boxShadow: "inset 0 0 0 1px rgba(0,0,0,.2)" }} />
+                      <Typography variant="body2">{item.color}</Typography>
+                    </Stack>
+                  )}
                   <Typography variant="body2" color="text.secondary">{formatPrice(item.price)} each</Typography>
                   <Box sx={{ mt: 1 }}>
-                    <QuantityPicker size="small" value={item.quantity} max={item.stock}
-                                    onChange={(q) => setQuantity(item.productId, q)} />
+                    {/* Üst sınır: stok − aynı ürünün diğer renklerinin sepetteki adedi */}
+                    <QuantityPicker size="small" value={item.quantity}
+                                    max={item.stock - quantityOf(item.productId, item.key)}
+                                    onChange={(q) => setQuantity(item.key, q)} />
                   </Box>
                 </Box>
                 <Stack sx={{ alignItems: "flex-end" }}>
                   <Typography fontWeight={700}>{formatPrice(Number(item.price) * item.quantity)}</Typography>
-                  <IconButton aria-label={`Remove ${item.name}`} onClick={() => removeItem(item.productId)}>
+                  <IconButton aria-label={`Remove ${item.name}`} onClick={() => removeItem(item.key)}>
                     <DeleteOutlineIcon />
                   </IconButton>
                 </Stack>

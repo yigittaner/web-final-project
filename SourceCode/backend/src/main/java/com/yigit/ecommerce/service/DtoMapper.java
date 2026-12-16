@@ -1,6 +1,7 @@
 package com.yigit.ecommerce.service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.yigit.ecommerce.dto.OrderDTO;
 import com.yigit.ecommerce.dto.ProductDTO;
@@ -30,7 +31,8 @@ public final class DtoMapper {
     public static ProductDTO toDto(Product p) {
         boolean lowStock = p.getStock() > 0 && p.getStock() <= LOW_STOCK_THRESHOLD;
         return new ProductDTO(p.getId(), p.getName(), p.getDescription(), p.getBrand(),
-                p.getPrice(), p.getStock(), p.getCategory(), p.getImageUrl(), lowStock);
+                p.getPrice(), p.getStock(), p.getCategory(), p.getImageUrl(),
+                List.copyOf(p.getColors()), lowStock);
     }
 
     public static QuestionDTO toDto(ProductQuestion q) {
@@ -55,7 +57,7 @@ public final class DtoMapper {
     private static OrderDTO.Item toDto(OrderItem i) {
         BigDecimal lineTotal = i.getUnitPrice().multiply(BigDecimal.valueOf(i.getQuantity()));
         return new OrderDTO.Item(i.getProduct().getId(), i.getProduct().getName(),
-                i.getProduct().getImageUrl(), i.getQuantity(), i.getUnitPrice(), lineTotal);
+                i.getProduct().getImageUrl(), i.getColor(), i.getQuantity(), i.getUnitPrice(), lineTotal);
     }
 
     /** "yigit@gmail.com" → "yi***@gmail.com": soruyu kimin sorduğu belli olsun ama e-posta açık görünmesin. */

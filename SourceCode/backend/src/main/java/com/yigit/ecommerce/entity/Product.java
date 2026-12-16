@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "products")
@@ -36,6 +38,22 @@ public class Product {
     private Category category;
 
     private String imageUrl;
+
+    /**
+     * Renk seçenekleri (ör. ["Blue", "Black"]). Boş liste = renk seçimi yok.
+     * Ayrı bir entity değil, basit bir değer listesi: @ElementCollection ile
+     * product_colors(product_id, color) tablosunda tutulur.
+     * Stok renkler arasında ORTAKTIR (stock alanı tüm renklerin toplamı).
+     *
+     * EAGER + SUBSELECT: ürün listesi çekilince tüm ürünlerin renkleri TEK ek sorguyla gelir
+     * (her ürün için ayrı sorgu atılmaz, yani "N+1" problemi olmaz).
+     */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_colors", joinColumns = @JoinColumn(name = "product_id"))
+    @Column(name = "color", nullable = false, length = 40)
+    @OrderColumn(name = "position") // Renkler eklendiği sırayla gelsin
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
+    private List<String> colors = new ArrayList<>();
 
     private LocalDateTime createdAt;
 

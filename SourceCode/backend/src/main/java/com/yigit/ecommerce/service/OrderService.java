@@ -1,8 +1,11 @@
 package com.yigit.ecommerce.service;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -46,24 +49,25 @@ public class OrderService {
         order.setPhone(req.phone().trim());
 
         BigDecimal total = BigDecimal.ZERO;
-        Set<Long> seen = new HashSet<>();
+        Set<String> seenLines = new HashSet<>();               // "ürünId|renk": aynı satır iki kez gelmesin
+        Map<Long, Product> products = new LinkedHashMap<>();   // Her ürün DB'den bir kez okunsun
+        Map<Long, Integer> requested = new HashMap<>();        // Ürün başına TOPLAM adet (tüm renkler)
 
+        // 1) Satırları kontrol et ve sipariş kalemlerini oluştur
         for (OrderRequest.Item line : req.items()) {
-            if (!seen.add(line.productId())) {
-                throw new BadRequestException("Duplicate product in cart: " + line.productId());
-            }
+            Product product = products.computeIfAbsent(line.productId(), productService::findEntity); // yoksa 404
+            String color = resolveColor(product, line.color());
 
-            Product product = productService.findEntity(line.productId()); // yoksa 404
+            if (!seenLines.add(product.getId() + "|" + color)) {
+                throw new BadRequestException("Duplicate item in cart: " + product.getName()
+                        + (color != null ? " (" + color + ")" : ""));
+            }
             int qty = line.quantity();
-
-            if (product.getStock() < qty) {
-                throw new ConflictException("Insufficient stock for " + product.getName()
-                        + " (available: " + product.getStock() + ", requested: " + qty + ")");
-            }
-            product.setStock(product.getStock() - qty); // dirty checking ile UPDATE edilir
+            requested.merge(product.getId(), qty, Integer::sum);
 
             OrderItem item = new OrderItem();
             item.setProduct(product);
+            item.setColor(color);
             item.setQuantity(qty);
             item.setUnitPrice(product.getPrice()); // Fiyat DB'den: istemciden gelen fiyata güvenmiyoruz
             order.addItem(item);                   // İki yönlü ilişkiyi birlikte kurar
@@ -71,9 +75,42 @@ public class OrderService {
             total = total.add(product.getPrice().multiply(BigDecimal.valueOf(qty)));
         }
 
+        // 2) Stok renkler arasında ortak: 2 mavi + 1 siyah eldiven = o üründen 3 adet düşülür
+        for (Product product : products.values()) {
+            int qty = requested.get(product.getId());
+            if (product.getStock() < qty) {
+                throw new ConflictException("Insufficient stock for " + product.getName()
+                        + " (available: " + product.getStock() + ", requested: " + qty + ")");
+            }
+            product.setStock(product.getStock() - qty); // dirty checking ile UPDATE edilir
+        }
+
         order.setTotalPrice(total);
         // cascade = ALL sayesinde order kaydedilince order_items da kaydedilir
         return DtoMapper.toDto(orderRepository.save(order));
+    }
+
+    /**
+     * İstekteki rengi ürünün seçeneklerine göre doğrular ve DB'deki yazılışıyla döndürür.
+     *  - Ürünün rengi yoksa: renk gönderilmemeli → null
+     *  - Ürünün rengi varsa: renk zorunlu ve listede olmalı ("blue" → "Blue")
+     */
+    private static String resolveColor(Product product, String requestedColor) {
+        boolean hasColor = requestedColor != null && !requestedColor.isBlank();
+        if (product.getColors().isEmpty()) {
+            if (hasColor) {
+                throw new BadRequestException(product.getName() + " has no color options");
+            }
+            return null;
+        }
+        if (!hasColor) {
+            throw new BadRequestException("Choose a color for " + product.getName());
+        }
+        return product.getColors().stream()
+                .filter(c -> c.equalsIgnoreCase(requestedColor.trim()))
+                .findFirst()
+                .orElseThrow(() -> new BadRequestException("Color '" + requestedColor.trim()
+                        + "' is not available for " + product.getName()));
     }
 
     /** "Siparişlerim" sayfası: kullanıcının siparişleri, en yeni üstte. */

@@ -1,5 +1,6 @@
-// Ürün görseli. Dosya yoksa / yüklenemezse kategori ikonlu sade bir kutu gösterir
-// (kırık resim ikonu görünmesin diye).
+// Ürün görseli. Fotoğraflar farklı oranlarda (kare, dikey, yatay) olduğu için kırpılmaz,
+// beyaz zemine sığdırılır (contain): ürünün hiçbir kenarı kesilmez.
+// Dosya yoksa / yüklenemezse kategori ikonlu sade bir kutu gösterir (kırık resim ikonu görünmesin diye).
 import { useState } from "react";
 import { Box } from "@mui/material";
 import { categoryInfo } from "../utils/categories";
@@ -26,7 +27,7 @@ export default function ProductImage({ src, category, alt, height = 200, sx }) {
   return (
     <Box
       component="img" src={src} alt={alt} onError={() => setFailed(true)}
-      sx={{ height, width: "100%", objectFit: "cover", display: "block", ...sx }}
+      sx={{ height, width: "100%", objectFit: "contain", bgcolor: "#fff", display: "block", ...sx }}
     />
   );
 }
