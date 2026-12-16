@@ -1,23 +1,23 @@
-// Firebase hata kodlarını kullanıcının anlayacağı Türkçe mesajlara çevirir.
+// Firebase hata kodlarını kullanıcının anlayacağı (İngilizce) mesajlara çevirir.
 // Firebase hatası şöyle bir nesnedir: { code: "auth/wrong-password", message: "Firebase: Error (...)" }
 
 // Kod → mesaj haritası: yeni bir kod eklemek için sadece bir satır eklemek yeterli
 const MESSAGES = {
   // Güvenlik: "e-posta kayıtlı değil" demiyoruz; yoksa hangi e-postaların
   // sitede kayıtlı olduğu tek tek denenerek öğrenilebilir.
-  "auth/invalid-credential": "E-posta veya şifre hatalı.",
-  "auth/wrong-password": "E-posta veya şifre hatalı.",
-  "auth/user-not-found": "E-posta veya şifre hatalı.",
+  "auth/invalid-credential": "Incorrect email or password.",
+  "auth/wrong-password": "Incorrect email or password.",
+  "auth/user-not-found": "Incorrect email or password.",
 
-  "auth/invalid-email": "Geçerli bir e-posta adresi girin.",
-  "auth/missing-password": "Şifrenizi girin.",
-  "auth/email-already-in-use": "Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.",
-  "auth/weak-password": "Şifre en az 6 karakter olmalı.",
-  "auth/too-many-requests": "Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.",
-  "auth/network-request-failed": "İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edin.",
-  "auth/user-disabled": "Bu hesap devre dışı bırakılmış.",
+  "auth/invalid-email": "Please enter a valid email address.",
+  "auth/missing-password": "Please enter your password.",
+  "auth/email-already-in-use": "An account with this email already exists. Try signing in.",
+  "auth/weak-password": "Password must be at least 6 characters.",
+  "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
+  "auth/network-request-failed": "Network error. Please check your connection.",
+  "auth/user-disabled": "This account has been disabled.",
 };
 
 export function authErrorMessage(error) {
-  return MESSAGES[error?.code] ?? "Bir hata oluştu, lütfen tekrar deneyin.";
+  return MESSAGES[error?.code] ?? "Something went wrong. Please try again.";
 }

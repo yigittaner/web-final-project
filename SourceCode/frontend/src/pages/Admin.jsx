@@ -4,8 +4,8 @@ import { Container, Typography } from "@mui/material";
 export default function Admin() {
   return (
     <Container sx={{ py: 4 }}>
-      <Typography variant="h4" fontWeight={700}>Admin Paneli</Typography>
-      <Typography color="text.secondary">Bu sayfayı sadece admin görebilir.</Typography>
+      <Typography variant="h4" fontWeight={700}>Admin Panel</Typography>
+      <Typography color="text.secondary">Only administrators can see this page.</Typography>
     </Container>
   );
 }

@@ -10,6 +10,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -34,13 +36,15 @@ public class SecurityConfig {
                 // Hatalarda HTML login sayfası yerine JSON dön
                 .exceptionHandling(eh -> eh
                         .authenticationEntryPoint((req, res, ex) ->
-                                writeJsonError(res, 401, "Giriş yapmanız gerekiyor"))
+                                writeJsonError(res, 401, "Authentication required"))
                         .accessDeniedHandler((req, res, ex) ->
-                                writeJsonError(res, 403, "Bu işlem için yetkiniz yok"))
+                                writeJsonError(res, 403, "You do not have permission to perform this action"))
                 )
                 .authorizeHttpRequests(auth -> auth
                         // Herkes: ürünleri ve ürün sorularını görebilir
-                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
+                        // Spring'in iç hata sayfası: kapalı olursa her hata 401 gibi görünür
+                        .requestMatchers("/error").permitAll()
                         // Sadece admin: ürün ekleme, stok güncelleme, soru cevaplama
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // Geri kalan her şey (siparişler, soru sorma, /api/me...): giriş şart
@@ -50,6 +54,14 @@ public class SecurityConfig {
                 .addFilterBefore(new FirebaseAuthFilter(userService), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    // Boş kullanıcı deposu: kullanıcı/şifre girişi kullanmıyoruz (giriş Firebase'de).
+    // Bu bean olmasa Spring Boot açılışta "Using generated security password" diye
+    // gereksiz bir varsayılan kullanıcı oluşturur.
+    @Bean
+    public UserDetailsService userDetailsService() {
+        return new InMemoryUserDetailsManager();
     }
 
     // Tarayıcı, 5173'teki React'ın 8080'deki API'ye istek atmasına bu ayar sayesinde izin verir

@@ -8,19 +8,19 @@ export default function Home() {
   return (
     <Container sx={{ py: 4 }}>
       <Typography variant="h4" fontWeight={700} gutterBottom>
-        Ürünler
+        Products
       </Typography>
 
       {/* Geçici test kutusu: /api/me'den dönen bilgi (ürün listesi gelince kaldırılacak) */}
-      {!user && <Alert severity="info">Giriş yapmadın.</Alert>}
+      {!user && <Alert severity="info">You are not signed in.</Alert>}
       {user && me && (
         <Alert severity="success">
-          Backend seni tanıdı → id: {me.id}, e-posta: {me.email}, rol: <b>{me.role}</b>
+          Signed in → id: {me.id}, email: {me.email}, role: <b>{me.role}</b>
         </Alert>
       )}
       {user && !me && (
         <Alert severity="warning">
-          Firebase'e giriş yapıldı ama backend'den cevap alınamadı (backend çalışıyor mu?).
+          Signed in to Firebase, but the server did not respond. Please try again later.
         </Alert>
       )}
     </Container>

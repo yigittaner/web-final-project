@@ -25,7 +25,7 @@ export default function Header() {
         </Typography>
 
         {isAdmin && (
-          <Button color="inherit" component={RouterLink} to="/admin">Admin Paneli</Button>
+          <Button color="inherit" component={RouterLink} to="/admin">Admin Panel</Button>
         )}
 
         {user ? (
@@ -34,10 +34,10 @@ export default function Header() {
               label={user.email} size="small"
               sx={{ bgcolor: "rgba(255,255,255,0.15)", color: "inherit", display: { xs: "none", sm: "flex" } }}
             />
-            <Button color="inherit" onClick={handleLogout}>Çıkış</Button>
+            <Button color="inherit" onClick={handleLogout}>Log out</Button>
           </Box>
         ) : (
-          <Button color="inherit" component={RouterLink} to="/login">Giriş Yap</Button>
+          <Button color="inherit" component={RouterLink} to="/login">Sign in</Button>
         )}
       </Toolbar>
     </AppBar>

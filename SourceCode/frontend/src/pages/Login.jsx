@@ -32,7 +32,7 @@ export default function Login() {
     setError("");
 
     if (isRegister && password !== password2) {
-      setError("Şifreler eşleşmiyor.");
+      setError("Passwords do not match.");
       return;
     }
 
@@ -52,7 +52,7 @@ export default function Login() {
     <Container maxWidth="xs" sx={{ py: 8 }}>
       <Paper elevation={3} sx={{ p: 4 }}>
         <Typography variant="h5" fontWeight={700} textAlign="center" gutterBottom>
-          {isRegister ? "Hesap Oluştur" : "Hoş Geldin"}
+          {isRegister ? "Create an account" : "Welcome back"}
         </Typography>
 
         <Tabs
@@ -61,27 +61,27 @@ export default function Login() {
           variant="fullWidth"
           sx={{ mb: 3 }}
         >
-          <Tab label="Giriş Yap" />
-          <Tab label="Kayıt Ol" />
+          <Tab label="Sign in" />
+          <Tab label="Sign up" />
         </Tabs>
 
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
         <Box component="form" onSubmit={handleSubmit} noValidate>
           <TextField
-            label="E-posta" type="email" fullWidth required margin="normal"
+            label="Email" type="email" fullWidth required margin="normal"
             autoComplete="email" autoFocus
             value={email} onChange={(e) => setEmail(e.target.value)}
           />
           <TextField
-            label="Şifre" type="password" fullWidth required margin="normal"
+            label="Password" type="password" fullWidth required margin="normal"
             autoComplete={isRegister ? "new-password" : "current-password"}
-            helperText={isRegister ? "En az 6 karakter" : " "}
+            helperText={isRegister ? "At least 6 characters" : " "}
             value={password} onChange={(e) => setPassword(e.target.value)}
           />
           {isRegister && (
             <TextField
-              label="Şifre (tekrar)" type="password" fullWidth required margin="normal"
+              label="Confirm password" type="password" fullWidth required margin="normal"
               autoComplete="new-password"
               value={password2} onChange={(e) => setPassword2(e.target.value)}
             />
@@ -90,7 +90,7 @@ export default function Login() {
             type="submit" variant="contained" fullWidth size="large"
             sx={{ mt: 2 }} disabled={submitting}
           >
-            {submitting ? "Lütfen bekleyin..." : isRegister ? "Kayıt Ol" : "Giriş Yap"}
+            {submitting ? "Please wait..." : isRegister ? "Sign up" : "Sign in"}
           </Button>
         </Box>
       </Paper>

@@ -1,9 +1,10 @@
 package com.yigit.ecommerce.entity;
 
+// Ürün kategorileri. DB'ye bu isimlerle (metin olarak) yazılır: EnumType.STRING
 public enum Category {
-    KAMP,
-    KOSU,
+    CAMPING,
+    RUNNING,
     FITNESS,
-    BISIKLET,
-    DOGA_YURUYUSU
+    CYCLING,
+    HIKING
 }
