@@ -29,6 +29,13 @@ public class Order {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
+    // Teslimat bilgisi: sipariş anındaki hali saklanır (kullanıcı sonra adres değiştirse de bu sipariş aynı kalır)
+    @Column(nullable = false, length = 500)
+    private String shippingAddress;
+
+    @Column(nullable = false, length = 20)
+    private String phone;
+
     // Order kaydedilince kalemleri de kaydedilir (cascade);
     // listeden çıkarılan kalem DB'den de silinir (orphanRemoval)
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)

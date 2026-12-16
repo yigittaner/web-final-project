@@ -48,7 +48,8 @@ public final class DtoMapper {
 
     public static OrderDTO toDto(Order o) {
         var items = o.getItems().stream().map(DtoMapper::toDto).toList();
-        return new OrderDTO(o.getId(), o.getOrderDate(), o.getTotalPrice(), items);
+        return new OrderDTO(o.getId(), o.getOrderDate(), o.getTotalPrice(),
+                o.getShippingAddress(), o.getPhone(), items);
     }
 
     private static OrderDTO.Item toDto(OrderItem i) {

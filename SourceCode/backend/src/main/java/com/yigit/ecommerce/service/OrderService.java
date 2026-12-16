@@ -42,6 +42,8 @@ public class OrderService {
     public OrderDTO create(Long userId, OrderRequest req) {
         Order order = new Order();
         order.setUser(userRepository.getReferenceById(userId));
+        order.setShippingAddress(req.shippingAddress().trim());
+        order.setPhone(req.phone().trim());
 
         BigDecimal total = BigDecimal.ZERO;
         Set<Long> seen = new HashSet<>();

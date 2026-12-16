@@ -9,6 +9,8 @@ public record OrderDTO(
         Long id,
         LocalDateTime orderDate,
         BigDecimal totalPrice,
+        String shippingAddress,
+        String phone,
         List<Item> items
 ) {
     /**
