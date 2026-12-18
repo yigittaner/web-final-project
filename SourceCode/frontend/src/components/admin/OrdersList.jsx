@@ -15,7 +15,7 @@ function Stat({ label, value }) {
   return (
     <Paper variant="outlined" sx={{ p: 2, flex: 1, minWidth: 150 }}>
       <Typography variant="body2" color="text.secondary">{label}</Typography>
-      <Typography variant="h5" fontWeight={800}>{value}</Typography>
+      <Typography variant="h5" sx={{ fontWeight: 700 }}>{value}</Typography>
     </Paper>
   );
 }
@@ -76,12 +76,12 @@ export default function OrdersList() {
           {/* Başlık: sipariş no, müşteri, tarih | toplam */}
           <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 1 }}>
             <Box>
-              <Typography fontWeight={700}>Order #{order.id}</Typography>
+              <Typography sx={{ fontWeight: 700 }}>Order #{order.id}</Typography>
               <Typography variant="body2">{order.customerEmail}</Typography>
               <Typography variant="body2" color="text.secondary">{formatDate(order.orderDate)}</Typography>
             </Box>
             <Box sx={{ textAlign: "right" }}>
-              <Typography variant="h6" fontWeight={800}>{formatPrice(order.totalPrice)}</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>{formatPrice(order.totalPrice)}</Typography>
               <Chip label={`${order.items.length} item${order.items.length > 1 ? "s" : ""}`} size="small" />
             </Box>
           </Stack>

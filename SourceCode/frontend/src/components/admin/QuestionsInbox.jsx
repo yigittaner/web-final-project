@@ -39,7 +39,7 @@ function QuestionCard({ question, onAnswered }) {
   return (
     <Paper variant="outlined" sx={{ p: 2.5 }}>
       <Stack direction="row" sx={{ justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}>
-        <Link component={RouterLink} to={`/products/${question.productId}`} fontWeight={600} underline="hover">
+        <Link component={RouterLink} to={`/products/${question.productId}`} underline="hover" sx={{ fontWeight: 600 }}>
           {question.productName}
         </Link>
         <Typography variant="caption" color="text.secondary">

@@ -51,7 +51,10 @@ export default function Login() {
   return (
     <Container maxWidth="xs" sx={{ py: 8 }}>
       <Paper elevation={3} sx={{ p: 4 }}>
-        <Typography variant="h5" fontWeight={700} textAlign="center" gutterBottom>
+        {/* Marka amblemi: giriş sayfası da sitenin geri kalanıyla aynı kimlikte görünsün */}
+        <Box component="img" src="/logo-mark.png" alt="TNR Camping"
+             sx={{ width: 64, height: 64, borderRadius: "50%", display: "block", mx: "auto", mb: 1.5 }} />
+        <Typography variant="h5" gutterBottom sx={{ fontWeight: 700, textAlign: "center" }}>
           {isRegister ? "Create an account" : "Welcome back"}
         </Typography>
 

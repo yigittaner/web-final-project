@@ -159,8 +159,8 @@ export default function AddProductForm({ onCreated }) {
                       category={form.category || "CAMPING"} alt="Preview" height={200} />
         <Box sx={{ p: 2 }}>
           <Typography variant="caption" color="text.secondary">Preview</Typography>
-          <Typography fontWeight={600}>{form.name || "Product name"}</Typography>
-          <Typography color="primary" fontWeight={700}>
+          <Typography sx={{ fontWeight: 600 }}>{form.name || "Product name"}</Typography>
+          <Typography color="primary" sx={{ fontWeight: 700 }}>
             {formatPrice(Number(form.price) || 0)}
           </Typography>
           <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: "wrap", mt: 1 }}>

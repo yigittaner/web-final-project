@@ -113,8 +113,8 @@ export default function StockManager({ refreshKey }) {
                         <ProductImage src={p.imageUrl} category={p.category} alt={p.name} height={44} />
                       </Box>
                       <Box>
-                        <Typography variant="body2" fontWeight={600} component={RouterLink} to={`/products/${p.id}`}
-                                    sx={{ color: "inherit", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
+                        <Typography variant="body2" component={RouterLink} to={`/products/${p.id}`}
+                                    sx={{ fontWeight: 600, color: "inherit", textDecoration: "none", "&:hover": { textDecoration: "underline" } }}>
                           {p.name}
                         </Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>

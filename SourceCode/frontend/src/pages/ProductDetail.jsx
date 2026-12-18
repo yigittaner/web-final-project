@@ -108,11 +108,11 @@ export default function ProductDetail() {
 
         <Box>
           <Chip icon={<Icon />} label={label} size="small" variant="outlined" sx={{ mb: 1.5 }} />
-          <Typography variant="h4" fontWeight={800}>{product.name}</Typography>
+          <Typography variant="h4" sx={{ fontWeight: 700 }}>{product.name}</Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>by {product.brand}</Typography>
 
           <Stack direction="row" spacing={2} sx={{ alignItems: "center", my: 2.5 }}>
-            <Typography variant="h4" color="primary" fontWeight={800}>{formatPrice(product.price)}</Typography>
+            <Typography variant="h4" color="primary" sx={{ fontWeight: 700 }}>{formatPrice(product.price)}</Typography>
             <StockBadge product={product} size="medium" />
           </Stack>
 

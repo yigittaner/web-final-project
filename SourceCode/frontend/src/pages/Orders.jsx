@@ -23,7 +23,7 @@ export default function Orders() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 3 }}>My orders</Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>My orders</Typography>
 
       {newOrderId && (
         <Alert severity="success" sx={{ mb: 3 }}>
@@ -51,11 +51,11 @@ export default function Orders() {
             {/* Başlık: sipariş no + tarih | toplam */}
             <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 1 }}>
               <Box>
-                <Typography fontWeight={700}>Order #{order.id}</Typography>
+                <Typography sx={{ fontWeight: 700 }}>Order #{order.id}</Typography>
                 <Typography variant="body2" color="text.secondary">{formatDate(order.orderDate)}</Typography>
               </Box>
               <Box sx={{ textAlign: "right" }}>
-                <Typography variant="h6" fontWeight={800}>{formatPrice(order.totalPrice)}</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>{formatPrice(order.totalPrice)}</Typography>
                 <Chip label={`${order.items.length} item${order.items.length > 1 ? "s" : ""}`} size="small" />
               </Box>
             </Stack>

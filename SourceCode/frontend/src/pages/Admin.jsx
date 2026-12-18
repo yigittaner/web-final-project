@@ -33,7 +33,7 @@ export default function Admin() {
 
   return (
     <Container sx={{ py: 4 }}>
-      <Typography variant="h4" fontWeight={800}>Admin panel</Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700 }}>Admin panel</Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>Signed in as {user?.email}</Typography>
 
       <Paper variant="outlined" sx={{ mb: 3 }}>

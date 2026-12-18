@@ -34,7 +34,7 @@ export default function Cart() {
     return (
       <Container maxWidth="sm" sx={{ py: 10, textAlign: "center" }}>
         <ShoppingCartOutlinedIcon sx={{ fontSize: 64, color: "text.secondary" }} />
-        <Typography variant="h5" fontWeight={700} sx={{ mt: 2 }}>Your cart is empty</Typography>
+        <Typography variant="h5" sx={{ fontWeight: 700, mt: 2 }}>Your cart is empty</Typography>
         <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
           Find something for your next adventure.
         </Typography>
@@ -77,7 +77,7 @@ export default function Cart() {
 
   return (
     <Container sx={{ py: 4 }}>
-      <Typography variant="h4" fontWeight={800} sx={{ mb: 3 }}>Your cart</Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>Your cart</Typography>
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" }, gap: 3, alignItems: "start" }}>
         {/* Sol: sepet satırları */}
@@ -91,8 +91,8 @@ export default function Cart() {
                   <ProductImage src={item.imageUrl} category={item.category} alt={item.name} height={88} />
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography fontWeight={600} component={RouterLink} to={`/products/${item.productId}`}
-                              sx={{ color: "inherit", textDecoration: "none" }}>
+                  <Typography component={RouterLink} to={`/products/${item.productId}`}
+                              sx={{ fontWeight: 600, color: "inherit", textDecoration: "none" }}>
                     {item.name}
                   </Typography>
                   {item.color && (
@@ -112,7 +112,7 @@ export default function Cart() {
                   </Box>
                 </Box>
                 <Stack sx={{ alignItems: "flex-end" }}>
-                  <Typography fontWeight={700}>{formatPrice(Number(item.price) * item.quantity)}</Typography>
+                  <Typography sx={{ fontWeight: 700 }}>{formatPrice(Number(item.price) * item.quantity)}</Typography>
                   <IconButton aria-label={`Remove ${item.name}`} onClick={() => removeItem(item.key)}>
                     <DeleteOutlineIcon />
                   </IconButton>
@@ -124,7 +124,7 @@ export default function Cart() {
 
         {/* Sağ: özet + teslimat formu */}
         <Paper variant="outlined" sx={{ p: 3, position: { md: "sticky" }, top: { md: 88 } }}>
-          <Typography variant="h6" fontWeight={700}>Order summary</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>Order summary</Typography>
           <Stack direction="row" sx={{ justifyContent: "space-between", mt: 2 }}>
             <Typography color="text.secondary">Subtotal</Typography>
             <Typography>{formatPrice(total)}</Typography>
@@ -135,8 +135,8 @@ export default function Cart() {
           </Stack>
           <Divider sx={{ my: 2 }} />
           <Stack direction="row" sx={{ justifyContent: "space-between", mb: 2 }}>
-            <Typography fontWeight={700}>Total</Typography>
-            <Typography variant="h6" fontWeight={800}>{formatPrice(total)}</Typography>
+            <Typography sx={{ fontWeight: 700 }}>Total</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>{formatPrice(total)}</Typography>
           </Stack>
 
           {user ? (

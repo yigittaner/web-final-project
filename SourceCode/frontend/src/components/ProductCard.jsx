@@ -54,10 +54,10 @@ export default function ProductCard({ product }) {
           <Typography variant="caption" color="text.secondary">
             {product.brand} · {categoryInfo(product.category).label}
           </Typography>
-          <Typography variant="subtitle1" fontWeight={600} lineHeight={1.3} sx={{ mt: 0.25 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600, lineHeight: 1.3, mt: 0.25 }}>
             {product.name}
           </Typography>
-          <Typography variant="h6" fontWeight={700} color="primary" sx={{ mt: 1 }}>
+          <Typography variant="h6" color="primary" sx={{ fontWeight: 700, mt: 1 }}>
             {formatPrice(product.price)}
           </Typography>
           <ColorDots colors={product.colors} />

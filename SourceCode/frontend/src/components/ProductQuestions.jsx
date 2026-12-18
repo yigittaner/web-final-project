@@ -54,7 +54,7 @@ export default function ProductQuestions({ productId }) {
 
   return (
     <Box sx={{ mt: 6 }}>
-      <Typography variant="h5" fontWeight={700} sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+      <Typography variant="h5" sx={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
         <QuestionAnswerOutlinedIcon color="primary" /> Questions &amp; answers
         {!loading && <Chip size="small" label={questions.length} />}
       </Typography>
@@ -95,7 +95,7 @@ export default function ProductQuestions({ productId }) {
       <Stack divider={<Divider flexItem />} spacing={2}>
         {questions.map((q) => (
           <Box key={q.id}>
-            <Typography fontWeight={600}>Q: {q.questionText}</Typography>
+            <Typography sx={{ fontWeight: 600 }}>Q: {q.questionText}</Typography>
             <Typography variant="caption" color="text.secondary">
               {q.askedBy} · {formatDate(q.createdAt)}
             </Typography>

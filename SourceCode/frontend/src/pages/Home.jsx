@@ -44,7 +44,7 @@ export default function Home() {
             <Typography variant="overline" sx={{ color: brand.slate, letterSpacing: 3 }}>
               Outdoor &amp; Adventure
             </Typography>
-            <Typography variant="h3" fontWeight={800} sx={{ fontSize: { xs: 30, md: 44 } }}>
+            <Typography variant="h3" sx={{ fontWeight: 700, fontSize: { xs: 30, md: 44 } }}>
               Gear up for your next trail.
             </Typography>
             <Typography sx={{ color: brand.slate, mt: 1.5, maxWidth: 520 }}>
@@ -83,7 +83,7 @@ export default function Home() {
         </Box>
 
         {!loading && !error && products.length === 0 && (
-          <Typography color="text.secondary" textAlign="center" sx={{ py: 6 }}>
+          <Typography color="text.secondary" sx={{ textAlign: "center", py: 6 }}>
             No products in this category yet.
           </Typography>
         )}
