@@ -1,4 +1,4 @@
-// Admin paneli (/admin): üç sekme — ürün ekle, stok güncelle, mesajlar (cevapsız soru sayacıyla).
+// Admin paneli (/admin): dört sekme — ürün ekle, stok güncelle, mesajlar (cevapsız soru sayacıyla), siparişler.
 // Sayfaya sadece admin girebilir (RequireAdmin); asıl koruma backend'de (/api/admin/** → ADMIN).
 // Açık sekme adreste tutulur (/admin?tab=stock): sayfa yenilenince aynı sekmede kalınır.
 import { useEffect, useState } from "react";
@@ -7,13 +7,15 @@ import { Badge, Box, Container, Paper, Tab, Tabs, Typography } from "@mui/materi
 import AddBoxOutlinedIcon from "@mui/icons-material/AddBoxOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import AddProductForm from "../components/admin/AddProductForm";
 import StockManager from "../components/admin/StockManager";
 import QuestionsInbox from "../components/admin/QuestionsInbox";
+import OrdersList from "../components/admin/OrdersList";
 import { getUnansweredCount } from "../services/adminService";
 import { useAuth } from "../context/AuthContext";
 
-const TABS = ["add", "stock", "messages"];
+const TABS = ["add", "stock", "messages", "orders"];
 
 export default function Admin() {
   const { user } = useAuth();
@@ -52,6 +54,7 @@ export default function Admin() {
             }
             sx={{ pr: unanswered > 0 ? 4 : 2 }}
           />
+          <Tab value="orders" label="Orders" icon={<ReceiptLongOutlinedIcon />} iconPosition="start" />
         </Tabs>
       </Paper>
 
@@ -59,6 +62,7 @@ export default function Admin() {
         {tab === "add" && <AddProductForm onCreated={() => setProductsVersion((v) => v + 1)} />}
         {tab === "stock" && <StockManager refreshKey={productsVersion} />}
         {tab === "messages" && <QuestionsInbox onAnswered={() => setUnanswered((n) => Math.max(0, n - 1))} />}
+        {tab === "orders" && <OrdersList />}
       </Box>
     </Container>
   );

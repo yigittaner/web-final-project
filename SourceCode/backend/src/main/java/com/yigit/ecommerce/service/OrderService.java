@@ -119,6 +119,13 @@ public class OrderService {
                         + "' is not available for " + product.getName()));
     }
 
+    /** Admin paneli → "Orders" sekmesi: bütün kullanıcıların siparişleri, en yeni üstte. */
+    @Transactional(readOnly = true)
+    public List<OrderDTO> listAll() {
+        return orderRepository.findAllByOrderByOrderDateDesc()
+                .stream().map(DtoMapper::toDto).toList();
+    }
+
     /** "Siparişlerim" sayfası: kullanıcının siparişleri, en yeni üstte. */
     @Transactional(readOnly = true)
     public List<OrderDTO> listMine(Long userId) {

@@ -29,3 +29,9 @@ export async function answerQuestion(questionId, answerText) {
   const { data } = await api.put(`/admin/questions/${questionId}/answer`, { answerText });
   return data;
 }
+
+// Sekme 4: müşterilerden gelen bütün siparişler (en yeni üstte, müşteri e-postasıyla)
+export async function getAllOrders() {
+  const { data } = await api.get("/admin/orders");
+  return data;
+}

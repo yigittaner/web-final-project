@@ -4,10 +4,15 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** "Siparişlerim" sayfasında gösterilen sipariş: tarih, toplam ve kalemler. */
+/**
+ * Sipariş: tarih, toplam, teslimat bilgisi ve kalemler. Hem "Siparişlerim" hem admin paneli kullanır.
+ * @param customerEmail Siparişi veren kullanıcının e-postası (admin kimin sipariş verdiğini görsün;
+ *                      "Siparişlerim"de zaten kullanıcının kendi e-postası)
+ */
 public record OrderDTO(
         Long id,
         LocalDateTime orderDate,
+        String customerEmail,
         BigDecimal totalPrice,
         String shippingAddress,
         String phone,
