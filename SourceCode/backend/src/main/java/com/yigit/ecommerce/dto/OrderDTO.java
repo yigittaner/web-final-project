@@ -22,6 +22,7 @@ public record OrderDTO(
             String productName,
             String imageUrl,
             String color,          // Seçilen renk; renksiz üründe null
+            String size,           // Seçilen numara; numarasız üründe null
             Integer quantity,
             BigDecimal unitPrice,
             BigDecimal lineTotal

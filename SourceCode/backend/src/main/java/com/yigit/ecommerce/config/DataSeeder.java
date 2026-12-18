@@ -19,7 +19,7 @@ import com.yigit.ecommerce.repository.ProductRepository;
 /**
  * Örnek ürünler (30 adet, her kategoriden 6). Uygulama her açıldığında (isme göre):
  *  - Veritabanında OLMAYAN ürün eklenir → proje yeni bir bilgisayarda (ör. hocanın) ilk açıldığında vitrin dolu görünür.
- *  - OLAN ürünün sadece tanıtım bilgileri (açıklama, marka, görsel, renkler) listeyle eşitlenir.
+ *  - OLAN ürünün sadece tanıtım bilgileri (açıklama, marka, görsel, renkler, numaralar) listeyle eşitlenir.
  *    Stok ve fiyata dokunulmaz; admin'in eklediği (listede olmayan) ürünlere hiç dokunulmaz.
  *
  * imageUrl: frontend/public/images/ altındaki dosya. Dosya yoksa arayüz kategori ikonunu gösterir.
@@ -31,13 +31,23 @@ public class DataSeeder implements ApplicationRunner {
 
     // Tek bir örnek ürünün bilgileri (fiyat String: BigDecimal'e kayıpsız çevrilsin diye)
     private record Seed(String name, String description, String brand, String price,
-                        int stock, Category category, String image, List<String> colors) {
-        // Renksiz ürünler için kısa yapıcı: renk listesi boş
+                        int stock, Category category, String image,
+                        List<String> colors, List<String> sizes) {
+        // Seçeneksiz ürünler için kısa yapıcı: renk ve numara listesi boş
         Seed(String name, String description, String brand, String price,
              int stock, Category category, String image) {
-            this(name, description, brand, price, stock, category, image, List.of());
+            this(name, description, brand, price, stock, category, image, List.of(), List.of());
+        }
+
+        // Sadece renkli ürünler için
+        Seed(String name, String description, String brand, String price,
+             int stock, Category category, String image, List<String> colors) {
+            this(name, description, brand, price, stock, category, image, colors, List.of());
         }
     }
+
+    // Ayakkabı numaraları (stok numaralar arasında ortak)
+    private static final List<String> SHOE_SIZES = List.of("40", "41", "42", "43", "44", "45");
 
     // Eski ad → yeni ad. Ürün yeniden adlandırıldıysa mevcut kayıt yeni ada taşınır (yeni ürün açılmaz).
     private static final Map<String, String> RENAMED = Map.of(
@@ -62,7 +72,7 @@ public class DataSeeder implements ApplicationRunner {
 
             // ---------- HIKING ----------
             new Seed("Waterproof Hiking Boots", "Mid-cut leather boots with a waterproof membrane and grippy Vibram-style outsole.",
-                    "Ridgeline", "3199.00", 8, Category.HIKING, "boots.jpg"),
+                    "Ridgeline", "3199.00", 8, Category.HIKING, "boots.jpg", List.of(), SHOE_SIZES),
             new Seed("40L Trekking Backpack", "Ventilated back panel, adjustable torso length, rain cover included.",
                     "TrailPeak", "1899.00", 2, Category.HIKING, "backpack.jpg"),
             new Seed("Carbon Trekking Poles (Pair)", "Ultralight carbon poles with cork grips and quick-lock adjustment.",
@@ -76,13 +86,13 @@ public class DataSeeder implements ApplicationRunner {
 
             // ---------- RUNNING ----------
             new Seed("Trail Running Shoes", "Lightweight shoes with rock plate and aggressive lugs for technical trails.",
-                    "Swiftfoot", "2249.90", 3, Category.RUNNING, "trail-shoes.jpg"),
+                    "Swiftfoot", "2249.90", 3, Category.RUNNING, "trail-shoes.jpg", List.of(), SHOE_SIZES),
             new Seed("Running Hydration Vest", "5 L vest with two soft flasks and stretch pockets for your phone and gels.",
                     "Swiftfoot", "1099.00", 10, Category.RUNNING, "hydration-vest.jpg"),
             new Seed("GPS Running Watch", "Tracks pace, distance and heart rate. Up to 14 days of battery in smartwatch mode.",
                     "Pulsar", "5499.00", 5, Category.RUNNING, "gps-watch.jpg"),
             new Seed("Road Running Shoes", "Cushioned daily trainer with breathable knit upper and responsive foam midsole.",
-                    "Swiftfoot", "1999.00", 14, Category.RUNNING, "road-shoes.jpg"),
+                    "Swiftfoot", "1999.00", 14, Category.RUNNING, "road-shoes.jpg", List.of(), SHOE_SIZES),
             new Seed("Running Armband Phone Holder", "Sweat-resistant armband that fits phones up to 6.9 inches, with a key pocket.",
                     "Pulsar", "249.90", 35, Category.RUNNING, "armband.jpg"),
             new Seed("Reflective Running Vest", "High-visibility vest with 360° reflective strips for running at night.",
@@ -161,19 +171,22 @@ public class DataSeeder implements ApplicationRunner {
         }
     }
 
-    /** Açıklama, marka, görsel ve renkleri listedekiyle aynı yapar. Bir şey değiştiyse true. */
+    /** Açıklama, marka, görsel, renk ve numaraları listedekiyle aynı yapar. Bir şey değiştiyse true. */
     private static boolean syncDetails(Product p, Seed s) {
         String imageUrl = "/images/" + s.image();
         boolean changed = !Objects.equals(p.getDescription(), s.description())
                 || !Objects.equals(p.getBrand(), s.brand())
                 || !Objects.equals(p.getImageUrl(), imageUrl)
-                || !p.getColors().equals(s.colors());
+                || !p.getColors().equals(s.colors())
+                || !p.getSizes().equals(s.sizes());
         if (changed) {
             p.setDescription(s.description());
             p.setBrand(s.brand());
             p.setImageUrl(imageUrl);
             p.getColors().clear();
             p.getColors().addAll(s.colors());
+            p.getSizes().clear();
+            p.getSizes().addAll(s.sizes());
             // save() gerekmez: transaction içindeki entity commit'te otomatik UPDATE edilir
         }
         return changed;
@@ -189,6 +202,7 @@ public class DataSeeder implements ApplicationRunner {
         p.setCategory(s.category());
         p.setImageUrl("/images/" + s.image());
         p.getColors().addAll(s.colors());
+        p.getSizes().addAll(s.sizes());
         return p;
     }
 }

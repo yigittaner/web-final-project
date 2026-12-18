@@ -1,8 +1,8 @@
 // Ürün listesindeki tek kart: görsel, ad, marka, fiyat, stok rozeti, "Add to cart" butonu.
-// Renkli ürünlerde sepete kartan eklenmez (renk seçilmeli): buton detay sayfasına götürür.
+// Renkli/numaralı ürünlerde sepete karttan eklenmez (seçim gerekli): buton detay sayfasına götürür.
 import { Box, Button, Card, CardActionArea, CardContent, Typography } from "@mui/material";
 import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
-import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import { Link as RouterLink } from "react-router-dom";
 import ProductImage from "./ProductImage";
 import StockBadge from "./StockBadge";
@@ -17,6 +17,9 @@ export default function ProductCard({ product }) {
   const notify = useNotify();
   const outOfStock = product.stock === 0;
   const hasColors = product.colors?.length > 0;
+  const hasSizes = product.sizes?.length > 0;
+  // Seçim gerekiyorsa butonun yazısı neyin seçileceğini söyler
+  const chooseLabel = hasColors && hasSizes ? "Choose options" : hasSizes ? "Choose size" : "Choose color";
   const inCart = quantityOf(product.id);
 
   function handleAdd() {
@@ -58,15 +61,20 @@ export default function ProductCard({ product }) {
             {formatPrice(product.price)}
           </Typography>
           <ColorDots colors={product.colors} />
+          {hasSizes && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
+              Sizes {product.sizes[0]}–{product.sizes[product.sizes.length - 1]}
+            </Typography>
+          )}
         </CardContent>
       </CardActionArea>
 
       <Box sx={{ px: 2, pb: 2 }}>
-        {hasColors && !outOfStock ? (
-          // Renk seçmeden sepete eklenemez → detay sayfasına git
-          <Button fullWidth variant="outlined" startIcon={<PaletteOutlinedIcon />}
+        {(hasColors || hasSizes) && !outOfStock ? (
+          // Renk/numara seçmeden sepete eklenemez → detay sayfasına git
+          <Button fullWidth variant="outlined" startIcon={<TuneOutlinedIcon />}
                   component={RouterLink} to={`/products/${product.id}`}>
-            Choose color
+            {chooseLabel}
           </Button>
         ) : (
           <Button

@@ -55,6 +55,18 @@ public class Product {
     @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
     private List<String> colors = new ArrayList<>();
 
+    /**
+     * Numara/beden seçenekleri (ör. ayakkabıda ["40", ..., "45"]). Boş liste = numara seçimi yok.
+     * Renklerle aynı yapı: product_sizes(product_id, size) tablosu, stok numaralar arasında ORTAK.
+     * Metin olarak tutulur: ileride "S/M/L" ya da "42.5" gibi değerler de eklenebilsin.
+     */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "product_sizes", joinColumns = @JoinColumn(name = "product_id"))
+    @Column(name = "size", nullable = false, length = 10)
+    @OrderColumn(name = "position") // Küçükten büyüğe, eklendiği sırayla
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
+    private List<String> sizes = new ArrayList<>();
+
     private LocalDateTime createdAt;
 
     @PrePersist

@@ -45,6 +45,11 @@ public record ProductRequest(
         // İsteğe bağlı renk seçenekleri; gönderilmezse (null) renksiz ürün
         @Size(max = 12, message = "A product can have at most 12 colors")
         List<@NotBlank(message = "Color name cannot be empty")
-             @Size(max = 40, message = "Color name can be at most 40 characters") String> colors
+             @Size(max = 40, message = "Color name can be at most 40 characters") String> colors,
+
+        // İsteğe bağlı numara seçenekleri (ör. ["40", "41", "42"]); gönderilmezse numarasız ürün
+        @Size(max = 20, message = "A product can have at most 20 sizes")
+        List<@NotBlank(message = "Size cannot be empty")
+             @Size(max = 10, message = "Size can be at most 10 characters") String> sizes
 ) {
 }

@@ -8,6 +8,7 @@ import com.yigit.ecommerce.entity.Category;
 /**
  * Ürünün API'de görünen hali.
  * @param colors   Renk seçenekleri; boş liste = renk seçimi yok
+ * @param sizes    Numara seçenekleri (ör. ayakkabı 40-45); boş liste = numara seçimi yok
  * @param lowStock "Son 3 ürün!" rozeti için: stok 1-3 arasındaysa true (kural backend'de, tek yerde)
  */
 public record ProductDTO(
@@ -20,6 +21,7 @@ public record ProductDTO(
         Category category,
         String imageUrl,
         List<String> colors,
+        List<String> sizes,
         boolean lowStock
 ) {
 }

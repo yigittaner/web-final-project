@@ -60,7 +60,7 @@ export default function Cart() {
     setSubmitting(true);
     try {
       const order = await placeOrder({
-        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, color: i.color })),
+        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity, color: i.color, size: i.size })),
         shippingAddress: address.trim(),
         phone: phone.trim(),
       });
@@ -102,9 +102,10 @@ export default function Cart() {
                       <Typography variant="body2">{item.color}</Typography>
                     </Stack>
                   )}
+                  {item.size && <Typography variant="body2">Size {item.size}</Typography>}
                   <Typography variant="body2" color="text.secondary">{formatPrice(item.price)} each</Typography>
                   <Box sx={{ mt: 1 }}>
-                    {/* Üst sınır: stok − aynı ürünün diğer renklerinin sepetteki adedi */}
+                    {/* Üst sınır: stok − aynı ürünün diğer renk/numaralarının sepetteki adedi */}
                     <QuantityPicker size="small" value={item.quantity}
                                     max={item.stock - quantityOf(item.productId, item.key)}
                                     onChange={(q) => setQuantity(item.key, q)} />

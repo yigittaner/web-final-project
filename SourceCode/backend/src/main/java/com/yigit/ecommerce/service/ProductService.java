@@ -50,13 +50,20 @@ public class ProductService {
         p.setStock(req.stock());
         p.setCategory(req.category());
         p.setImageUrl(req.imageUrl());
-        if (req.colors() != null) {
-            // Baştaki/sondaki boşlukları at, aynı rengi iki kez ekleme ("Blue" ve "blue " tek renk)
-            req.colors().stream().map(String::trim).filter(c -> !c.isEmpty())
-                    .filter(c -> p.getColors().stream().noneMatch(c::equalsIgnoreCase))
-                    .forEach(p.getColors()::add);
-        }
+        addDistinct(req.colors(), p.getColors());
+        addDistinct(req.sizes(), p.getSizes());
         return DtoMapper.toDto(productRepository.save(p));
+    }
+
+    /**
+     * Seçenekleri (renk/numara) hedef listeye ekler: baştaki/sondaki boşlukları atar,
+     * aynı değeri iki kez eklemez ("Blue" ve "blue " tek renk sayılır). source null ise hiçbir şey yapmaz.
+     */
+    private static void addDistinct(List<String> source, List<String> target) {
+        if (source == null) return;
+        source.stream().map(String::trim).filter(v -> !v.isEmpty())
+                .filter(v -> target.stream().noneMatch(v::equalsIgnoreCase))
+                .forEach(target::add);
     }
 
     /** Admin: stok güncelle. */

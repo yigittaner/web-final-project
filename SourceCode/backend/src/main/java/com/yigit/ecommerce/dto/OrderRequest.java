@@ -39,7 +39,11 @@ public record OrderRequest(
             // Renk seçenekli üründe zorunlu, renksiz üründe null olmalı (kontrol OrderService'te,
             // çünkü kural ürüne bağlı ve DB'ye bakmadan bilinemez)
             @Size(max = 40)
-            String color
+            String color,
+
+            // Numara için de aynı kural: numaralı üründe zorunlu, numarasız üründe null
+            @Size(max = 10)
+            String size
     ) {
     }
 }

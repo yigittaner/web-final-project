@@ -11,6 +11,7 @@ import StockBadge from "../components/StockBadge";
 import QuantityPicker from "../components/QuantityPicker";
 import ProductQuestions from "../components/ProductQuestions";
 import ColorPicker from "../components/ColorPicker";
+import SizePicker from "../components/SizePicker";
 import { getProduct } from "../services/productService";
 import { useCart } from "../context/CartContext";
 import { useNotify } from "../context/NotificationContext";
@@ -26,9 +27,9 @@ export default function ProductDetail() {
   // Cevap + hangi id için geldiği: başka ürüne geçince eski ürün bir an bile görünmesin
   const [result, setResult] = useState({ id: undefined, product: null, error: "" });
   const [qty, setQty] = useState(1);
-  // Seçilen renk de hangi ürün için seçildiğiyle birlikte tutulur: başka ürüne geçince seçim sıfırlanır
-  const [choice, setChoice] = useState({ id: undefined, color: null });
-  const [colorError, setColorError] = useState("");
+  // Seçilen renk/numara, hangi ürün için seçildiğiyle birlikte tutulur: başka ürüne geçince seçim sıfırlanır
+  const [choice, setChoice] = useState({ id: undefined, color: null, size: null });
+  const [optionError, setOptionError] = useState({ color: "", size: "" });
   const product = result.id === id ? result.product : null;
   const error = result.id === id ? result.error : "";
 
@@ -62,23 +63,31 @@ export default function ProductDetail() {
 
   const { label, Icon } = categoryInfo(product.category);
   const hasColors = product.colors.length > 0;
+  const hasSizes = product.sizes.length > 0;
   const color = choice.id === id ? choice.color : null;
+  const size = choice.id === id ? choice.size : null;
   // Stok renkler arasında ortak: sepetteki TÜM renkler düşülerek daha kaç tane eklenebilir
   const available = product.stock - quantityOf(product.id);
   const selectedQty = Math.min(qty, available);
 
-  function handleColor(c) {
-    setChoice({ id, color: c });
-    setColorError("");
+  // name: "color" ya da "size"; diğer seçim korunur
+  function handleOption(name, value) {
+    setChoice((prev) => ({ ...(prev.id === id ? prev : { color: null, size: null }), id, [name]: value }));
+    setOptionError((prev) => ({ ...prev, [name]: "" }));
   }
 
   function handleAdd() {
-    if (hasColors && !color) {
-      setColorError("Choose a color first");
+    const errors = {
+      color: hasColors && !color ? "Choose a color first" : "",
+      size: hasSizes && !size ? "Choose a size first" : "",
+    };
+    if (errors.color || errors.size) {
+      setOptionError(errors);
       return;
     }
-    addItem(product, selectedQty, color);
-    notify(`${selectedQty} × ${product.name}${color ? ` (${color})` : ""} added to cart`);
+    addItem(product, selectedQty, { color, size });
+    const details = [color, size && `size ${size}`].filter(Boolean).join(", ");
+    notify(`${selectedQty} × ${product.name}${details ? ` (${details})` : ""} added to cart`);
     setQty(1);
   }
 
@@ -113,7 +122,14 @@ export default function ProductDetail() {
 
           {hasColors && product.stock > 0 && (
             <Box sx={{ mb: 3 }}>
-              <ColorPicker colors={product.colors} value={color} onChange={handleColor} error={colorError} />
+              <ColorPicker colors={product.colors} value={color}
+                           onChange={(c) => handleOption("color", c)} error={optionError.color} />
+            </Box>
+          )}
+          {hasSizes && product.stock > 0 && (
+            <Box sx={{ mb: 3 }}>
+              <SizePicker sizes={product.sizes} value={size}
+                          onChange={(s) => handleOption("size", s)} error={optionError.size} />
             </Box>
           )}
 

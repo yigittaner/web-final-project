@@ -1,31 +1,31 @@
 // Sepet: bütün sayfalarda erişilebilen durum. localStorage'da saklanır → sayfa yenilense de kaybolmaz.
 // Sepet tarayıcıda tutulur; fiyat ve stok asıl olarak sipariş anında backend'de kontrol edilir.
 //
-// Renkli ürünlerde her renk ayrı bir satırdır (2 mavi + 1 siyah eldiven = 2 satır).
-// Stok ise renkler arasında ORTAK: bir ürünün sepetteki toplamı (tüm renkler) stoğu geçemez.
+// Renkli/numaralı ürünlerde her renk+numara ayrı bir satırdır (2 mavi + 1 siyah eldiven = 2 satır).
+// Stok ise seçenekler arasında ORTAK: bir ürünün sepetteki toplamı (tüm renk/numaralar) stoğu geçemez.
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "tnr-cart";
 
-// Satırın kimliği: ürün + renk ("12|Blue"); renksiz üründe "12|"
+// Satırın kimliği: ürün + renk + numara ("12|Blue|", "7||42"); seçeneksiz üründe "12||"
 // eslint-disable-next-line react-refresh/only-export-components
-export function lineKey(productId, color) {
-  return `${productId}|${color ?? ""}`;
+export function lineKey(productId, color, size) {
+  return `${productId}|${color ?? ""}|${size ?? ""}`;
 }
 
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
-    // Eski kayıtlarda key yoksa üret (renk özelliğinden önce eklenmiş satırlar)
-    return saved.map((i) => ({ color: null, ...i, key: lineKey(i.productId, i.color) }));
+    // Key her açılışta yeniden üretilir: renk/numara özelliğinden önce eklenmiş eski satırlar da uyumlu olsun
+    return saved.map((i) => ({ color: null, size: null, ...i, key: lineKey(i.productId, i.color, i.size) }));
   } catch {
     return []; // Bozuk veri varsa boş sepetle başla
   }
 }
 
 export function CartProvider({ children }) {
-  // Her satır: { key, productId, color, name, price, imageUrl, category, stock, quantity }
+  // Her satır: { key, productId, color, size, name, price, imageUrl, category, stock, quantity }
   const [items, setItems] = useState(loadCart);
 
   // Sepet her değiştiğinde localStorage'a yaz
@@ -40,9 +40,9 @@ export function CartProvider({ children }) {
       .reduce((sum, i) => sum + i.quantity, 0);
   }
 
-  // Ürünü ekle; aynı ürün+renk zaten varsa adedini artır. Ürünün toplamı stoğu geçemez.
-  function addItem(product, quantity = 1, color = null) {
-    const key = lineKey(product.id, color);
+  // Ürünü ekle; aynı ürün+renk+numara zaten varsa adedini artır. Ürünün toplamı stoğu geçemez.
+  function addItem(product, quantity = 1, { color = null, size = null } = {}) {
+    const key = lineKey(product.id, color, size);
     setItems((prev) => {
       const others = prev.filter((i) => i.productId === product.id && i.key !== key)
                          .reduce((sum, i) => sum + i.quantity, 0);
@@ -58,6 +58,7 @@ export function CartProvider({ children }) {
         key,
         productId: product.id,
         color,
+        size,
         name: product.name,
         price: product.price,
         imageUrl: product.imageUrl,
